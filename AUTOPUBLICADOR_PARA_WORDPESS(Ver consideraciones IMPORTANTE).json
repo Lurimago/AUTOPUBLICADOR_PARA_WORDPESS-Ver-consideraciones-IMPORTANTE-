@@ -1,0 +1,439 @@
+{
+  "name": "My workflow 5",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -300,
+        -220
+      ],
+      "id": "e3895871-8ae4-4480-88d7-62553906bd81",
+      "name": "When clicking ‘Test workflow’"
+    },
+    {
+      "parameters": {
+        "title": "={{ $('Output Parser 🛠').item.json.output.titulo }}",
+        "additionalFields": {
+          "content": "={{ $('Output Parser 🛠').item.json.output.descripcion }}\n{{ $('Output Parser 🛠').item.json.output.contenido }}\n<img src=\"{{ $json.guid.rendered }}\">",
+          "status": "publish",
+          "categories": [
+            110
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.wordpress",
+      "typeVersion": 1,
+      "position": [
+        1820,
+        -200
+      ],
+      "id": "e51bc15d-ece4-469b-90ad-4a07b38ccb75",
+      "name": "Wordpress",
+      "credentials": {
+        "wordpressApi": {
+          "id": "wGM6UwVeYkcST9x6",
+          "name": "Wordpress account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6ed1bcdd-0eb3-4466-8d7b-927da5a3cd93",
+              "name": "Topic",
+              "value": "PON AQUÍ TU IDEA",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -120,
+        -220
+      ],
+      "id": "6e8f884f-cddf-42f4-87e6-20d9bccc5811",
+      "name": "Set Idea"
+    },
+    {
+      "parameters": {
+        "content": "AUTOPUBLICADOR PARA WORDPESS",
+        "height": 500,
+        "width": 2220,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -320
+      ],
+      "id": "0fd41228-8579-4af5-aa62-03b8fda978c7",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"titulo\": {\n      \"type\": \"string\",\n      \"description\": \"Título atractivo del artículo en español, sin emojis.\"\n    },\n    \"descripcion\": {\n      \"type\": \"string\",\n      \"description\": \"Breve resumen del artículo en español, sin emojis.\"\n    },\n    \"contenido\": {\n      \"type\": \"string\",\n      \"description\": \"Contenido extenso del artículo en español, listo para WordPress, en HTML básico, con mínimo 600 palabras, sin emojis.\"\n    }\n  },\n  \"required\": [\"titulo\", \"descripcion\", \"contenido\"]\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        680,
+        40
+      ],
+      "id": "1a4bce64-b794-4b85-af39-d9be38ceebb9",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Topic:\n{{ $json[\"Topic\"] }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Eres un redactor experto en marketing digital y SEO. Tu tarea es escribir un artículo persuasivo en español, optimizado para WordPress, usando un tono profesional pero cercano.\nEl contenido debe estar en formato fluido de post, con título, introducción atractiva, subtítulos y párrafos claros.\nIntegra la información proporcionada de forma natural, sin numerar escenas ni usar formato de guion de video.\nIncluye ejemplos y un llamado a la acción al final.\nEscribe un artículo de mínimo 600 palabras en español para un blog de WordPress sobre la siguiente idea: {{ $json.idea }}.  \n\nRequisitos:\n- Debe estar escrito en tono profesional pero cercano.\n- No usar emojis ni caracteres especiales decorativos.\n- El contenido debe ir en formato HTML básico para WordPress (usar <h2>, <p>, <ul>, <li>, etc.).\n- Comienza con una introducción que capte la atención.\n- Desarrolla el tema con subtítulos claros y párrafos de 3-5 oraciones.\n- Incluye una conclusión con llamada a la acción.\n- No uses formato de escenas ni numeraciones tipo [Escena 1], [Escena 2].\n- Mantén un flujo natural de lectura.\n- Optimiza para SEO sin sobrecargar con palabras clave.\n\nDevuelve la respuesta estrictamente en el siguiente formato JSON:\n\n{\n  \"titulo\": \"Título atractivo en español sin emojis\",\n  \"descripcion\": \"Resumen breve y llamativo del artículo, sin emojis\",\n  \"contenido\": \"Aquí el HTML del artículo de mínimo 600 palabras\"\n}\n\n\nInformación base: {{ $json.text }}"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        140,
+        -200
+      ],
+      "id": "ddb7ba71-c8c0-4747-9db9-06c2d593d627",
+      "name": "Script Writier 🧠"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=User Input:\n{{ $json.text }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "type": "AIMessagePromptTemplate",
+              "message": "={\n  \"titulo\": \"string\",\n  \"descripcion\": \"string\",\n  \"contenido\": \"string\"\n}"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        520,
+        -200
+      ],
+      "id": "271bb098-127d-4662-b441-b8ee93acd09d",
+      "name": "Output Parser 🛠"
+    },
+    {
+      "parameters": {
+        "model": "deepseek/deepseek-r1:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        360,
+        20
+      ],
+      "id": "ef2b116a-03ea-4f36-b892-ab56c766f631",
+      "name": "Open Router - Deepseek v3.1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "6RdRDmZY27VNmmO5",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.together.xyz/v1/images/generations",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer $TOGETHER_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"black-forest-labs/FLUX.1-schnell-Free\",\n  \"prompt\": \"[{{ $('Set Idea').item.json.Topic }}]\",\n  \"width\": 1024,\n  \"height\": 768,\n  \"steps\": 4,\n  \"n\": 1,\n  \"response_format\": \"b64_json\",\n  \"stop\": []\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        -200
+      ],
+      "id": "6221d4a9-7852-47fa-b37f-70a83435bde7",
+      "name": "Generando Imagen",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "rND13gUfSlPe51YI",
+          "name": "Credenciales"
+        },
+        "httpHeaderAuth": {
+          "id": "TDQ1Hu4JwBjqk3Mh",
+          "name": "Together API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e78605b1-e8c0-44cd-b219-396272b9abcb",
+              "name": "base64",
+              "value": "={{ $json.data[0].b64_json }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        -200
+      ],
+      "id": "42806107-4f8f-4969-bff7-4e403b7cf7a2",
+      "name": "Convirtiendo a Binario"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1260,
+        -200
+      ],
+      "id": "6858d617-0581-4bb6-8d9d-35e28b90bec5",
+      "name": "Convertimos el binario a JPG"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1440,
+        -200
+      ],
+      "id": "19407592-5614-4d04-938c-aca64625fee3",
+      "name": "Espera",
+      "webhookId": "a15d9699-c524-4ce2-a69a-587e21300c27"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://TUWEB.com/wp-json/wp/v2/media",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Basic USER:PASS DE WORDPRESS EN BASE64(CONVIÉRTELO EN LA WEB https://www.base64decode.org/es/)"
+            },
+            {
+              "name": "Content-Disposition",
+              "value": "attachment; filename=\"imagen.jpg\""
+            },
+            {
+              "name": "Content-Type",
+              "value": "image/jpeg"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1620,
+        -200
+      ],
+      "id": "52379827-cc6e-4399-8b02-a7878b248c51",
+      "name": "Subiendo imagen JPG"
+    },
+    {
+      "parameters": {
+        "content": "CONSIDERAR:\n\n- Set Idea: PON A AHÍ TU IDEA DE POST\n- En Open Router - Deepseek v3.1, pon tu API Key\n- En Generando Imagen, en el Header Auth/Authorization, pon tu Value\n- En Subiendo imagen JPG/URL pon tu web, en Header Parameters/Authorization/Value: Pon tu contraseña de aplicación de Wordpress\n- En Wordpress URL/ pon tu username de wordpress para aplicaciones, tu contraseña para aplicaciones y tu web",
+        "width": 1180,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -520
+      ],
+      "id": "2fc2ff65-0f8d-4324-9297-b2b89b7690f7",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Set Idea",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Idea": {
+      "main": [
+        [
+          {
+            "node": "Script Writier 🧠",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Output Parser 🛠",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Script Writier 🧠": {
+      "main": [
+        [
+          {
+            "node": "Output Parser 🛠",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Output Parser 🛠": {
+      "main": [
+        [
+          {
+            "node": "Generando Imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Open Router - Deepseek v3.1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Output Parser 🛠",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Script Writier 🧠",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generando Imagen": {
+      "main": [
+        [
+          {
+            "node": "Convirtiendo a Binario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convirtiendo a Binario": {
+      "main": [
+        [
+          {
+            "node": "Convertimos el binario a JPG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convertimos el binario a JPG": {
+      "main": [
+        [
+          {
+            "node": "Espera",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Espera": {
+      "main": [
+        [
+          {
+            "node": "Subiendo imagen JPG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subiendo imagen JPG": {
+      "main": [
+        [
+          {
+            "node": "Wordpress",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "efbf6e8f-4792-4624-af93-e3c3e7877687",
+  "meta": {
+    "instanceId": "977b36aaf46f3e218daf09760a771eab9d0c9a9331ec01014ed72b4da85f22b6"
+  },
+  "id": "i4GyQWRUY0jcRWmn",
+  "tags": []
+}
